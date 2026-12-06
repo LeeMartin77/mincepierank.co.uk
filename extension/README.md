@@ -46,6 +46,11 @@ Firefox only).
   `https://mincepierank.co.uk`; point it at your local dev server, e.g.
   `http://localhost:8080`, to test against that).
 - **Default year**: pre-filled year for new pies.
+- **Brand cache**: the AI prompt lists the site's existing brands so it
+  reuses their exact names. **Refresh from site** opens the site's admin
+  brands page in a tab (signed in as admin); the extension caches the brand
+  list from there and shows the count. Until you refresh once, the AI simply
+  doesn't get the list.
 
 ## How it fits together
 
@@ -58,9 +63,12 @@ Firefox only).
   OpenGraph/meta tags, price elements and images on request. On the site's
   `/admin/makerpies?mprext=import` page: runs the import — checks/creates
   the brand, downloads the image via the background page, fills the real
-  admin form fields and POSTs them, then shows a result banner.
-- `background.js` — AI endpoint calls and image downloads (the only place
-  that talks to origins outside the site).
+  admin form fields and POSTs them, then shows a result banner. On a site
+  page opened with `?mprext=refresh`: caches the site's brand list for the
+  AI prompt.
+- `background.js` — AI endpoint calls (given the cached brand list when
+  there is one) and image downloads (the only place that talks to origins
+  outside the site).
 - `sidepanel/` — the preview UI.
 - `options/` — settings page.
 
@@ -75,8 +83,9 @@ direct POST from the extension would be (rightly) rejected.
 - The site requires a pie image, so an image URL is mandatory in the
   preview; if the retailer's CDN refuses the download, paste a working URL.
 - Brands are matched by slug or exact name; a brand the AI names slightly
-  differently than the site's existing brand will be created as new. Check
-  the brand field in the preview (a pie's brand can't be changed after
-  creation).
+  differently than the site's existing brand will be created as new.
+  Refreshing the brand cache in Settings gives the AI the site's existing
+  brand names to match against, and the brand field in the preview is
+  editable (a pie's brand can't be changed after creation).
 - Extraction is best-effort per retailer page; the preview is always
   editable before anything is submitted.

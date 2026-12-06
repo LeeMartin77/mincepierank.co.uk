@@ -15,6 +15,7 @@ const MPR_DEFAULT_SETTINGS = {
 
 const MPR_SETTINGS_KEY = "mprSettings";
 const MPR_PENDING_KEY = "mprPendingImport";
+const MPR_BRANDS_KEY = "mprBrands";
 
 async function mprGetSettings() {
   try {
@@ -27,6 +28,24 @@ async function mprGetSettings() {
 
 async function mprSaveSettings(settings) {
   await chrome.storage.local.set({ [MPR_SETTINGS_KEY]: settings });
+}
+
+// The AI prompt is given the site's existing brands so the model reuses
+// their exact names. A content script on the site fills the cache (a
+// same-origin fetch of the brand JSON, signed in); shape:
+// { brands: [{id, name, website}], fetchedAt: ms, error: "" }.
+async function mprGetBrandCache() {
+  try {
+    const stored = await chrome.storage.local.get(MPR_BRANDS_KEY);
+    const c = stored[MPR_BRANDS_KEY] || {};
+    return {
+      brands: Array.isArray(c.brands) ? c.brands : [],
+      fetchedAt: c.fetchedAt || 0,
+      error: c.error || "",
+    };
+  } catch (e) {
+    return { brands: [], fetchedAt: 0, error: "" };
+  }
 }
 
 // chrome.runtime.sendMessage as a promise.

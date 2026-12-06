@@ -9,8 +9,8 @@ const MPR_MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 // which lives in Firefox's sidebar (View -> Sidebar -> Mince Pie Rank).
 chrome.action.onClicked.addListener(() => chrome.sidebarAction.toggle());
 
-function mprBuildAiMessages(raw) {
-  const system = [
+function mprBuildAiMessages(raw, brands) {
+  const systemLines = [
     "You extract structured product data from scraped retail web pages for a mince pie ranking website.",
     "Decide whether the page is selling a mince pie product, and extract its details.",
     "Reply with a single JSON object and nothing else, with exactly these fields:",
@@ -25,7 +25,18 @@ function mprBuildAiMessages(raw) {
     '  "summary": string               // one sentence describing the product',
     "}",
     "Rules: prices are GBP pence as whole numbers; use null for anything genuinely unknown.",
-  ].join("\n");
+  ];
+  if (brands && brands.length) {
+    const names = brands.map((b) => (b && (b.name || b.id)) || "").filter(Boolean);
+    const shown = names.slice(0, 60); // keep the prompt bounded on big brand lists
+    systemLines.push(
+      "The site already has these brands: " +
+        shown.map((n) => JSON.stringify(n)).join(", ") +
+        (names.length > shown.length ? ", and " + (names.length - shown.length) + " more" : "") +
+        ". If the product is from one of these makers, use the exact name from this list for brand_name (the site matches brands by name); otherwise use the manufacturer or the retailer's own brand."
+    );
+  }
+  const system = systemLines.join("\n");
 
   const user = JSON.stringify({
     url: raw.url,
@@ -112,7 +123,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (msg && msg.type === "mpr-ai-extract") {
         const settings = await mprGetSettings();
         if (!settings.aiEnabled) throw new Error("AI extraction is not enabled (extension settings)");
-        sendResponse({ ok: true, ai: await mprCallAi(settings, mprBuildAiMessages(msg.raw)) });
+        const cache = await mprGetBrandCache(); // empty until refreshed from the site
+        sendResponse({ ok: true, ai: await mprCallAi(settings, mprBuildAiMessages(msg.raw, cache.brands)) });
       } else if (msg && msg.type === "mpr-fetch-image") {
         sendResponse(await mprFetchImage(msg.url));
       } else if (msg && msg.type === "mpr-ai-test") {

@@ -52,6 +52,18 @@
     </label>
   </fieldset>
 
+  <fieldset>
+    <legend>Brand cache</legend>
+    <p class="hint">
+      The AI prompt lists the site's existing brands so it reuses their exact
+      names. Refreshing opens the site's admin brands page in a tab — you need
+      to be signed in as an admin — and the extension caches the brand list
+      from there. Without a refresh the AI simply doesn't get the list.
+    </p>
+    <p id="brandInfo"></p>
+    <button id="refreshBrands" type="button">Refresh from site</button>
+  </fieldset>
+
   <button id="save" type="button">Save</button>
   <span id="msg"></span>
 

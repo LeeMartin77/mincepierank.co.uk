@@ -13,7 +13,7 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 vm.runInContext(src, sandbox);
-const { mprSlugify, mprParsePence, mprDeriveHeuristics, mprMergeExtractions, mprChatCompletionsUrl, mprParseModelJson } = sandbox;
+const { mprSlugify, mprParsePence, mprDeriveHeuristics, mprMergeExtractions, mprChatCompletionsUrl, mprParseModelJson, mprGetBrandCache } = sandbox;
 
 // slugify
 assert.equal(mprSlugify("Tesco Finest Mince Pies 12 x 100g"), "tesco-finest-mince-pies-12-x-100g");
@@ -90,5 +90,12 @@ assert.throws(() => mprParseModelJson("not json at all"));
 function mprGuessBrandFromHostSafe(url) {
   return sandbox.mprGuessBrandFromHost(url);
 }
+
+// brand cache: the empty shape when nothing has been refreshed yet
+// (the VM stub's storage is empty)
+const emptyCache = await mprGetBrandCache();
+assert.equal(emptyCache.brands.length, 0);
+assert.equal(emptyCache.fetchedAt, 0);
+assert.equal(emptyCache.error, "");
 
 console.log("all lib.js self-tests passed");

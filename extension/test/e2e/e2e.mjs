@@ -320,6 +320,42 @@ async function main() {
       { makerid: reusePie.fields?.makerid, brands: rec3.brands.length }
     );
 
+    // 5c. brand cache: the settings page's "Refresh from site" button opens
+    // the site's brands admin page with ?mprext=refresh; the content script
+    // there fetches the JSON same-origin and caches it, the options page
+    // shows the count, and the next AI call carries the names in its prompt.
+    await exec(optionsTab, `document.getElementById("siteUrl").value = ${JSON.stringify(base)}; return true;`);
+    await evalAsync(optionsTab, `document.getElementById("refreshBrands").click(); return true;`);
+    let cache = null;
+    for (let i = 0; i < 50; i++) {
+      cache = await evalAsync(optionsTab, "return await mprGetBrandCache();");
+      if (cache.ok && cache.v.brands.length) break;
+      await sleep(200);
+    }
+    const cachedBrands = (cache && cache.ok && cache.v.brands) || [];
+    check(
+      "brand cache: refresh button fills storage from the site",
+      cache.ok && cache.v.error === "" &&
+        cachedBrands.some((b) => b.id === "mockbrand") && cachedBrands.some((b) => b.id === "existingbrand"),
+      cache
+    );
+    // the options page reacts to the storage change on its own
+    let brandInfo = null;
+    for (let i = 0; i < 50; i++) {
+      brandInfo = await exec(optionsTab, 'return document.getElementById("brandInfo").textContent;');
+      if (/brands loaded from local storage/.test(brandInfo || "")) break;
+      await sleep(200);
+    }
+    check("options: brand count shown", /2 brands loaded from local storage/.test(brandInfo || ""), brandInfo);
+    // the next AI extraction includes the cached brand names in its prompt
+    await evalAsync(
+      optionsTab,
+      `return await mprSend({ type: "mpr-ai-extract", raw: { url: "http://prompt.test/", title: "t", jsonLd: [], meta: {}, priceCandidates: [], images: [], packHint: "", text: "" } });`
+    );
+    const rec4 = await (await fetch(base + "/__received")).json();
+    const sysPrompt = ((((rec4.ai || []).slice(-1)[0] || {}).body || {}).messages || [{}])[0].content || "";
+    check("ai: prompt lists cached brands", /"Mockbrand"/.test(sysPrompt) && /"Existing Brand"/.test(sysPrompt), sysPrompt.slice(0, 300));
+
     // 6. side panel UI: previews the product page, refined by the AI
     const panelTab = await newTab(extUrl("/sidepanel/sidepanel.html"));
     // Re-run the panel's load() after a delay; meanwhile make the fixture

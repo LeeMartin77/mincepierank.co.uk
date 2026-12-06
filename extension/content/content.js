@@ -1,12 +1,14 @@
 "use strict";
 
-// Content script with two roles:
+// Content script with three roles:
 //  - on retailer pages: answer "mpr-extract" messages from the side panel
 //    with everything scrapable from the page
 //  - on the configured site's /admin/makerpies?mprext=import page: run the
 //    import the side panel queued via chrome.storage. Submitting from a tab
 //    on the site itself keeps the session cookie and the site's
 //    cross-origin protection happy, which a direct extension POST would not.
+//  - on the configured site's ?mprext=refresh page: cache the site's brand
+//    list (same-origin fetch) for the background page's AI prompt.
 
 (async function main() {
   const settings = await mprGetSettings();
@@ -18,9 +20,9 @@
   }
 
   if (siteHost && location.hostname === siteHost) {
-    if (new URLSearchParams(location.search).get("mprext") === "import") {
-      await mprRunImport();
-    }
+    const marker = new URLSearchParams(location.search).get("mprext");
+    if (marker === "import") await mprRunImport();
+    else if (marker === "refresh") await mprRefreshBrands();
     return;
   }
 
@@ -153,7 +155,7 @@ function mprPackHint() {
 
 // ------------------------------------------------------------------- import
 
-function mprShowBanner() {
+function mprShowBanner(what) {
   const el = document.createElement("div");
   el.style.cssText = [
     "position:fixed", "top:0", "left:0", "right:0", "z-index:2147483647",
@@ -190,7 +192,7 @@ function mprShowBanner() {
     },
     error(message, retry) {
       el.style.background = "#b02a37";
-      status.textContent = "🥧 Mince Pie Rank import failed: " + message;
+      status.textContent = "🥧 Mince Pie Rank " + (what || "import") + " failed: " + message;
       if (retry) {
         const btn = document.createElement("button");
         btn.textContent = "Retry";
@@ -333,6 +335,34 @@ async function mprRunImport() {
       .join("; ");
     throw new Error(problems || "HTTP " + res.status);
   } catch (e) {
+    banner.error(e.message || String(e), () => location.reload());
+  }
+}
+
+// Cache the site's brand list for the AI prompt. The options page's
+// "Refresh from site" button opens this page (?mprext=refresh) so the fetch
+// runs same-origin with the session cookie; a failed refresh keeps the
+// previous cache and only records the error.
+async function mprRefreshBrands() {
+  const banner = mprShowBanner("brand refresh");
+  try {
+    const res = await fetch("/admin/brands", {
+      headers: { Accepts: "application/json" }, // the site's JSON switch, oddly named
+      credentials: "same-origin",
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status + " — sign in as an admin, then press Retry");
+    const brands = await res.json();
+    if (!Array.isArray(brands)) {
+      throw new Error("the site didn't return the brand list — sign in as an admin, then press Retry");
+    }
+    await chrome.storage.local.set({ [MPR_BRANDS_KEY]: { brands, fetchedAt: Date.now(), error: "" } });
+    mprClearImportParam(); // done: a reload shouldn't refresh again
+    banner.status("cached " + brands.length + " brand" + (brands.length === 1 ? "" : "s") + " from the site — you can close this tab");
+  } catch (e) {
+    const prev = await mprGetBrandCache();
+    await chrome.storage.local.set({
+      [MPR_BRANDS_KEY]: { brands: prev.brands, fetchedAt: prev.fetchedAt, error: e.message || String(e) },
+    });
     banner.error(e.message || String(e), () => location.reload());
   }
 }
