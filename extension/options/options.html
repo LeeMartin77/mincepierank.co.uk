@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Mince Pie Rank Scraper — settings</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; max-width: 560px; margin: 24px auto; padding: 0 16px; }
+    h1 { font-size: 18px; }
+    fieldset { border: 1px solid #ccc; border-radius: 8px; margin-bottom: 16px; }
+    label { display: grid; gap: 3px; margin-bottom: 10px; }
+    input[type="text"], input[type="url"], input[type="password"], input[type="number"] {
+      width: 100%; box-sizing: border-box; padding: 6px 8px;
+    }
+    .check { display: flex; align-items: center; gap: 8px; }
+    button { padding: 6px 14px; cursor: pointer; margin-right: 8px; }
+    #save { background: #14532d; color: #fff; border: 1px solid #14532d; border-radius: 6px; }
+    #msg { font-size: 13px; }
+    .hint { font-size: 12px; color: #666; margin: 2px 0 10px; }
+  </style>
+</head>
+<body>
+  <h1>🥧 Mince Pie Rank Scraper — settings</h1>
+
+  <fieldset>
+    <legend>AI extraction (optional)</legend>
+    <p class="hint">
+      When enabled, scraped page data is sent to an OpenAI-compatible
+      chat-completions endpoint to produce a cleaner extraction. Without it,
+      plain page heuristics are used. The key stays in this browser's local
+      extension storage.
+    </p>
+    <label class="check"><input id="aiEnabled" type="checkbox"> Enable AI extraction</label>
+    <label>Base URL
+      <input id="aiBaseUrl" type="text" placeholder="https://api.openai.com/v1 or http://localhost:11434/v1">
+    </label>
+    <label>API key
+      <input id="aiApiKey" type="password" placeholder="sk-… (leave blank for local endpoints that don't need one)">
+    </label>
+    <label>Model
+      <input id="aiModel" type="text" placeholder="gpt-4o-mini">
+    </label>
+    <button id="test" type="button">Test AI endpoint</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>Site</legend>
+    <label>Site URL
+      <input id="siteUrl" type="url" placeholder="https://mincepierank.co.uk">
+    </label>
+    <label>Default year
+      <input id="defaultYear" type="number" min="2000" max="2100">
+    </label>
+  </fieldset>
+
+  <button id="save" type="button">Save</button>
+  <span id="msg"></span>
+
+  <script src="../lib.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
