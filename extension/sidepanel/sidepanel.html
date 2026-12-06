@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Mince Pie Rank</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header>
+    <h1>🥧 Mince Pie Rank</h1>
+    <button id="settings" type="button" title="Settings">⚙</button>
+  </header>
+
+  <p id="status">Looking at the page…</p>
+  <div id="warn" hidden></div>
+  <img id="preview" alt="Pie preview" referrerpolicy="no-referrer" hidden>
+
+  <form id="pie-form">
+    <label>Display name
+      <input id="displayName" type="text" required>
+    </label>
+    <div class="row2">
+      <label>Brand
+        <input id="brandName" type="text" required>
+      </label>
+      <label>Brand slug
+        <input id="brandSlug" type="text" placeholder="auto">
+      </label>
+    </div>
+    <div class="row2">
+      <label>Year
+        <input id="year" type="number" min="2000" max="2100" required>
+      </label>
+      <label>Price (£)
+        <input id="price" type="number" step="0.01" min="0" placeholder="0.00">
+      </label>
+    </div>
+    <div class="row2">
+      <label>Pack count
+        <input id="packCount" type="number" min="1" placeholder="?">
+      </label>
+      <label>Pie id slug
+        <input id="pieId" type="text" placeholder="auto">
+      </label>
+    </div>
+    <label>Image URL
+      <input id="imageUrl" type="url" placeholder="https://…">
+    </label>
+    <label>Web link
+      <input id="webLink" type="url">
+    </label>
+    <div class="row2 checks">
+      <label class="check"><input id="fresh" type="checkbox"> Fresh</label>
+      <label class="check"><input id="validated" type="checkbox"> Validated</label>
+    </div>
+    <button id="add" type="submit">Add to Mince Pie Rank</button>
+    <button id="reextract" type="button">Re-extract</button>
+  </form>
+
+  <script src="../lib.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
