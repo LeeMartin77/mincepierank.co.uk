@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: mincepierank
-          image: ghcr.io/leemartin77/mincepierank.co.uk:3def452be32277c0d7ea783440b504494959d475
+          image: ghcr.io/leemartin77/mincepierank.co.uk:6bd5b765a1293f84f81fad91a284f4120d5f6409
           imagePullPolicy: IfNotPresent
           resources:
             limits:
