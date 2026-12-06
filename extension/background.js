@@ -5,6 +5,10 @@
 
 const MPR_MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
+// The toolbar button has no popup of its own: it toggles the side panel,
+// which lives in Firefox's sidebar (View -> Sidebar -> Mince Pie Rank).
+chrome.action.onClicked.addListener(() => chrome.sidebarAction.toggle());
+
 function mprBuildAiMessages(raw) {
   const system = [
     "You extract structured product data from scraped retail web pages for a mince pie ranking website.",

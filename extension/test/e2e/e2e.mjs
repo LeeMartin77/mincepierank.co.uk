@@ -353,6 +353,40 @@ async function main() {
       /Mock Mart Traditional Mince Pies/.test(ps.name || "") && ps.price === "4.25" && ps.pack === "6",
       ps
     );
+
+    // 7. the toolbar button toggles the side panel (manifest `action` +
+    // background.js onClicked -> sidebarAction.toggle). The panel content
+    // lives in a cross-process <browser> element, so we assert the toggle
+    // itself: panel container opens on click 1, closes on click 2.
+    const findBtn = `() => {
+      const win = Services.wm.getMostRecentWindow("navigator:browser");
+      return win.document.querySelector("[id$='-BAP'][data-extensionid='" + ${JSON.stringify(EXT_ID)} + "']");
+    }`;
+    const btnInfo = await chromeExec(
+      `const btn = (${findBtn})();
+       if (!btn) return "not found";
+       const r = btn.getBoundingClientRect();
+       return JSON.stringify({ visible: r.width > 0 && !btn.hidden });`
+    );
+    const btn = btnInfo === "not found" ? null : JSON.parse(btnInfo);
+    check("toolbar button present and visible", !!btn && btn.visible, btnInfo);
+    if (btn) {
+      await chromeExec(`(${findBtn})().click(); return true;`);
+      await sleep(1500);
+      const opened = await chromeExec(
+        'const win = Services.wm.getMostRecentWindow("navigator:browser"); const cw = win.SidebarController.browser.contentWindow; return cw ? String(cw.location.href) : null;'
+      );
+      await chromeExec(`(${findBtn})().click(); return true;`);
+      await sleep(1000);
+      const closed = await chromeExec(
+        'const win = Services.wm.getMostRecentWindow("navigator:browser"); const cw = win.SidebarController.browser.contentWindow; return cw ? String(cw.location.href) : null;'
+      );
+      check(
+        "toolbar button toggles the side panel",
+        /webext-panels\.xhtml/.test(opened || "") && /about:blank/.test(closed || ""),
+        { opened, closed }
+      );
+    }
   } finally {
     await wd("DELETE", `/session/${sid}`).catch(() => {});
     try {

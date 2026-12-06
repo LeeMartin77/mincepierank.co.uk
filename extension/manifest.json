@@ -14,6 +14,14 @@
   "background": {
     "scripts": ["lib.js", "background.js"]
   },
+  "action": {
+    "default_title": "Mince Pie Rank",
+    "default_area": "navbar",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
   "sidebar_action": {
     "default_panel": "sidepanel/sidepanel.html",
     "default_title": "Mince Pie Rank",

@@ -4,8 +4,8 @@ A Firefox (Manifest V3) extension for adding mince pies to
 [mincepierank.co.uk](https://mincepierank.co.uk) from their product pages:
 
 1. Open a potential mince pie's product page (Tesco, Waitrose, anyone).
-2. Open **View → Sidebar → Mince Pie Rank** (press Alt first if the menu bar
-   is hidden) — the preview opens in Firefox's sidebar.
+2. Click the **Mince Pie Rank** toolbar button — the preview opens in
+   Firefox's sidebar showing what was extracted from the page.
 3. If an AI endpoint is configured (see Settings), the raw page data is sent
    to it to produce a cleaner extraction; otherwise plain page heuristics
    (JSON-LD, OpenGraph/meta tags, price elements) are used.
@@ -24,11 +24,10 @@ the extension.
 1. Open `about:debugging#/runtime/this-firefox` in Firefox.
 2. Click **Load Temporary Add-on…** and pick `extension/manifest.json`
    (or any file inside `extension/`).
-3. Open **View → Sidebar → Mince Pie Rank** (press Alt first if the menu bar
-   is hidden). Modern Firefox folds side-panel extensions into the sidebar —
-   there is no toolbar button to pin, and the extension then also appears in
-   the sidebar's tools menu. (On older Firefox versions the button is in the
-   toolbar's Customize mode palette instead.)
+3. The **Mince Pie Rank** button appears on the toolbar; click it on a
+   product page to open the preview in Firefox's sidebar. (The panel is also
+   reachable via **View → Sidebar → Mince Pie Rank** — press Alt first if the
+   menu bar is hidden.)
 
 Temporary add-ons are removed when Firefox restarts — reload it the same way
 after each restart. For a lasting local install, sign the extension with
