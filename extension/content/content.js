@@ -242,7 +242,7 @@ async function mprEnsureBrand(payload) {
   const existing = (await listBrands()).find(
     (b) => b.id === wantSlug || String(b.name || "").trim().toLowerCase() === wantName
   );
-  if (existing) return existing.Id;
+  if (existing) return existing.id;
 
   const created = await fetch("/admin/brands/new", {
     method: "POST",
