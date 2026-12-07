@@ -285,9 +285,10 @@ body.mpr-public {
     color: #111;
 }
 
-/* category chips inside pie cards: the old mini-category-link pills */
+/* category chips inside pie cards: the old mini-category-link pills.
+   !important is required: bootstrap's .bg-secondary utility carries one */
 .mpr-public .badge.bg-secondary {
-    background: var(--mpr-frost-chip);
+    background: var(--mpr-frost-chip) !important;
     border: 1px solid rgba(17, 17, 17, 0.15);
     border-radius: 1em;
     color: var(--mpr-ink);
