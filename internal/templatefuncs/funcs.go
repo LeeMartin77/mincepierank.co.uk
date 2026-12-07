@@ -22,6 +22,7 @@ func Common() template.FuncMap {
 		"sub":         Sub,
 		"timetohuman": TimeToHuman,
 		"nicefloat":   NiceFloat,
+		"votes":       Votes,
 		"starpercent": StarPercent,
 		"starvalues":  StarValues,
 	}
@@ -71,7 +72,7 @@ func TimeToHuman(value interface{}) (string, error) {
 	if !ok {
 		return "", fmt.Errorf("is not a time")
 	}
-	return tm.Format(time.RFC1123), nil
+	return tm.Format("2 January 2006"), nil
 }
 
 // toFloat accepts the numeric types ratings arrive as (float summaries,
@@ -92,13 +93,32 @@ func toFloat(value interface{}) (float64, error) {
 	return 0, fmt.Errorf("value %v (%T) not floatable", value, value)
 }
 
+// ScoreString is the site's one score format: up to 2dp, no trailing ".00".
+// Handlers use it for titles/descriptions so pages and <title> agree.
+func ScoreString(value float64) string {
+	return strings.TrimSuffix(fmt.Sprintf("%.2f", float32(value)), ".00")
+}
+
 // NiceFloat formats to 2dp, dropping a trailing ".00".
 func NiceFloat(value interface{}) (string, error) {
 	f, err := toFloat(value)
 	if err != nil {
 		return "", err
 	}
-	return strings.TrimSuffix(fmt.Sprintf("%.2f", float32(f)), ".00"), nil
+	return ScoreString(f), nil
+}
+
+// Votes pluralises a vote count: 1 -> "1 vote", 12 -> "12 votes".
+func Votes(value interface{}) (string, error) {
+	f, err := toFloat(value)
+	if err != nil {
+		return "", err
+	}
+	n := int64(f)
+	if n == 1 {
+		return "1 vote", nil
+	}
+	return fmt.Sprintf("%d votes", n), nil
 }
 
 // StarPercent converts a 0-5 rating into a 0-100 fill width, clamped.

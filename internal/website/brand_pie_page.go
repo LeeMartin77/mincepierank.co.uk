@@ -7,6 +7,7 @@ import (
 
 	"github.com/leemartin77/mincepierank.co.uk/internal/storage/sqlcgen"
 	"github.com/leemartin77/mincepierank.co.uk/internal/storage/types"
+	"github.com/leemartin77/mincepierank.co.uk/internal/templatefuncs"
 	"github.com/leemartin77/mincepierank.co.uk/internal/templater"
 	"github.com/rs/zerolog/log"
 )
@@ -31,7 +32,7 @@ func (wrpr *WebsiteWrapper) YearBrandPie(w http.ResponseWriter, r *http.Request,
 		return
 	}
 	if pie == nil {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 
@@ -92,7 +93,7 @@ func (wrpr *WebsiteWrapper) RateYearBrandPie(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	if pie == nil {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 
@@ -166,8 +167,8 @@ func returnSinglePiePage(wrpr *WebsiteWrapper, w http.ResponseWriter, r *http.Re
 	vals := templater.PageData{
 		Head: templater.PageDataHead{
 			Snow:        wrpr.snowing(r.Context()),
-			Title:       fmt.Sprintf("%s from %s :: %.2f/5", pie.DisplayName, maker.Name, rankingSummary.Average),
-			Description: fmt.Sprintf("%s from %s :: scored  %.2f/5 on average in %d", pie.DisplayName, maker.Name, rankingSummary.Average, pie.Year),
+			Title:       fmt.Sprintf("%s from %s :: %s/5", pie.DisplayName, maker.Name, templatefuncs.ScoreString(float64(rankingSummary.Average))),
+			Description: fmt.Sprintf("%s from %s :: scored %s/5 on average in %d", pie.DisplayName, maker.Name, templatefuncs.ScoreString(float64(rankingSummary.Average)), pie.Year),
 			Keywords:    fmt.Sprintf("Mince Pies, UK, Ranking, %d, %s, %s", pie.Year, maker.Name, pie.DisplayName),
 			MenuSettings: templater.MenuSettings{
 				ActiveYear:      *ay,
@@ -182,7 +183,8 @@ func returnSinglePiePage(wrpr *WebsiteWrapper, w http.ResponseWriter, r *http.Re
 			"Pie":            pie,
 			"RankingSummary": rankingSummary,
 			"Maker":          maker,
-			"Breadcrumb":     templater.BreadcrumbsFromUrl(fmt.Sprintf("/years/%d/brands/%s/%s", pie.Year, pie.MakerId, pie.Id)),
+			"Breadcrumb": append(templater.BreadcrumbsFromUrl(fmt.Sprintf("/years/%d/brands/%s", pie.Year, pie.MakerId)),
+				templater.Link{URL: fmt.Sprintf("/years/%d/brands/%s/%s", pie.Year, pie.MakerId, pie.Id), Label: pie.DisplayName}),
 			"Readonly":       ro,
 			"UserRanking":    urnking,
 			"Errors":         errs,

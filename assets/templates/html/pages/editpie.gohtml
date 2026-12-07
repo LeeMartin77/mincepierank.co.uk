@@ -95,7 +95,7 @@
       <label class="form-label">Current Image</label>
       {{ if .PageData.Pie.ImageFile }}
         <div class="mb-2">
-          <img src="{{.PageData.ImgprssrPrefix}}{{.PageData.Pie.ImageFile}}?width=250&height=250&filter=gaussian" class="img-fluid rounded" alt="{{.PageData.Pie.DisplayName}}" style="max-height: 200px;" />
+          <img src="{{.PageData.ImgprssrPrefix}}{{.PageData.Pie.ImageFile}}?width=250&height=250" class="img-fluid rounded" alt="{{.PageData.Pie.DisplayName}}" style="max-height: 200px;" />
         </div>
       {{ else }}
         <p class="text-muted">No image uploaded yet.</p>

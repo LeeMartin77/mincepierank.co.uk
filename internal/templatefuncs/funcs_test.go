@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestNiceFloat(t *testing.T) {
@@ -18,6 +19,37 @@ func TestNiceFloat(t *testing.T) {
 	}
 	if _, err := NiceFloat("x"); err == nil {
 		t.Error("NiceFloat(string) should error")
+	}
+}
+
+func TestVotes(t *testing.T) {
+	for in, want := range map[interface{}]string{
+		int32(0): "0 votes", int32(1): "1 vote", int32(12): "12 votes", float32(1): "1 vote",
+	} {
+		got, err := Votes(in)
+		if err != nil || got != want {
+			t.Errorf("Votes(%v) = %q, %v; want %q", in, got, err, want)
+		}
+	}
+	if _, err := Votes("x"); err == nil {
+		t.Error("Votes(string) should error")
+	}
+}
+
+func TestTimeToHuman(t *testing.T) {
+	got, err := TimeToHuman(time.Date(2026, 12, 4, 10, 53, 57, 0, time.UTC))
+	if err != nil || got != "4 December 2026" {
+		t.Errorf("TimeToHuman = %q, %v; want %q", got, err, "4 December 2026")
+	}
+}
+
+func TestScoreString(t *testing.T) {
+	for in, want := range map[float64]string{
+		3: "3", 3.21: "3.21", 2.5: "2.50", 5: "5",
+	} {
+		if got := ScoreString(in); got != want {
+			t.Errorf("ScoreString(%v) = %q; want %q", in, got, want)
+		}
 	}
 }
 

@@ -20,6 +20,19 @@ func renderHead(t *testing.T, head PageDataHead) string {
 	return string(out)
 }
 
+func TestBreadcrumbsHumaniseSlugs(t *testing.T) {
+	links := BreadcrumbsFromUrl("/years/2026/brands/marks-and-spencer")
+	want := []string{"Home", "Years", "2026", "Brands", "Marks And Spencer"}
+	if len(links) != len(want) {
+		t.Fatalf("got %d crumbs, want %d: %+v", len(links), len(want), links)
+	}
+	for i, w := range want {
+		if links[i].Label != w {
+			t.Errorf("crumb %d = %q, want %q", i, links[i].Label, w)
+		}
+	}
+}
+
 func TestHeadBodyClassPublic(t *testing.T) {
 	out := renderHead(t, PageDataHead{Title: "Home"})
 	if !strings.Contains(out, `class="mpr-public"`) {
@@ -59,6 +72,41 @@ func TestHeadPublicUsesDrawer(t *testing.T) {
 		if !strings.Contains(out, want) {
 			t.Errorf("public drawer is missing nav item %q", want)
 		}
+	}
+}
+
+func TestNotFoundPageIsThemed(t *testing.T) {
+	tr := NewHtmlTemplater()
+	r, err := tr.GeneratePage("notfound", PageData{
+		Head: PageDataHead{Title: "Not Found", MenuSettings: MenuSettings{ActiveYear: 2026}},
+	})
+	if err != nil {
+		t.Fatalf("failed to render notfound: %v", err)
+	}
+	out, err := io.ReadAll(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"404", `og:image`, "mpr-footer", "Back to the pies"} {
+		if !strings.Contains(string(out), want) {
+			t.Errorf("notfound page missing %q", want)
+		}
+	}
+}
+
+func TestBreadcrumbMarksLastItemCurrent(t *testing.T) {
+	tr := NewHtmlTemplater()
+	r, err := tr.GenerateTemplate("fragment:components:breadcrumb",
+		BreadcrumbsFromUrl("/years/2026/brands/waitrose"))
+	if err != nil {
+		t.Fatalf("failed to render breadcrumb: %v", err)
+	}
+	out, err := io.ReadAll(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(out), `<li class="breadcrumb-item active" aria-current="page">Waitrose</li>`) {
+		t.Errorf("last crumb should be plain text and current:\n%s", out)
 	}
 }
 

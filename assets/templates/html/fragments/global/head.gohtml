@@ -3,6 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
+    <link rel="icon" href="/static/favicon.ico" />
     <link href="/static/bootstrap@5.3.8.min.css" rel="stylesheet"/>
     <link href="/static/stars.css" rel="stylesheet"/>
     <link href="/static/theme.css" rel="stylesheet"/>
@@ -11,6 +12,11 @@
     <title>{{.Title}} :: Mince Pie Rank</title>
     <meta name="description" content="{{.Description}}" />
     <meta name="keywords" content="{{.Keywords}}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mince Pie Rank" />
+    <meta property="og:title" content="{{.Title}} :: Mince Pie Rank" />
+    <meta property="og:description" content="{{.Description}}" />
+    <meta property="og:image" content="https://mincepierank.co.uk/static/logo-social.png" />
 </head>
 <body class="{{ if .IsAdminPage }}mpr-admin{{ else }}mpr-public{{ end }}" hx-boost="true">
     {{ if and .Snow (not .IsAdminPage) }}<canvas id="canvas" aria-hidden="true"></canvas>{{ end }}

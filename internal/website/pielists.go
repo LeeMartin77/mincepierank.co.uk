@@ -138,7 +138,7 @@ func (wrpr *WebsiteWrapper) YearAllPies(w http.ResponseWriter, r *http.Request, 
 	vals := templater.PageData{
 		Head: templater.PageDataHead{
 			Snow:        wrpr.snowing(r.Context()),
-			Title:       fmt.Sprintf("All pies for %d", year),
+			Title:       fmt.Sprintf("All Pies for %d", year),
 			Description: fmt.Sprintf("All pies for %d", year),
 			Keywords:    fmt.Sprintf("Mince pies, UK, ranking, %d", year),
 			MenuSettings: templater.MenuSettings{
@@ -220,7 +220,7 @@ func (wrpr *WebsiteWrapper) YearPersonalRanking(w http.ResponseWriter, r *http.R
 	vals := templater.PageData{
 		Head: templater.PageDataHead{
 			Snow:        wrpr.snowing(r.Context()),
-			Title:       fmt.Sprintf("Your rankings for %d", year),
+			Title:       fmt.Sprintf("Your Rankings for %d", year),
 			Description: fmt.Sprintf("Your rankings for %d", year),
 			Keywords:    fmt.Sprintf("Mince pies, UK, ranking, %d", year),
 			MenuSettings: templater.MenuSettings{
@@ -260,7 +260,7 @@ func (wrpr *WebsiteWrapper) YearBrandPies(w http.ResponseWriter, r *http.Request
 		return
 	}
 	if maker == nil {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 
@@ -316,7 +316,7 @@ func (wrpr *WebsiteWrapper) YearBrandPies(w http.ResponseWriter, r *http.Request
 	vals := templater.PageData{
 		Head: templater.PageDataHead{
 			Snow:        wrpr.snowing(r.Context()),
-			Title:       fmt.Sprintf("%s pies for %d", maker.Name, year),
+			Title:       fmt.Sprintf("%s Pies for %d", maker.Name, year),
 			Description: fmt.Sprintf("%s for %d", maker.Name, year),
 			Keywords:    fmt.Sprintf("Mince pies, UK, ranking, %d", year),
 			MenuSettings: templater.MenuSettings{
@@ -405,7 +405,7 @@ func (wrpr *WebsiteWrapper) YearCategoryPies(w http.ResponseWriter, r *http.Requ
 	vals := templater.PageData{
 		Head: templater.PageDataHead{
 			Snow:        wrpr.snowing(r.Context()),
-			Title:       fmt.Sprintf("%s pies for %d", cat, year),
+			Title:       fmt.Sprintf("%s Pies for %d", cat, year),
 			Description: fmt.Sprintf("%s pies for %d", cat, year),
 			Keywords:    fmt.Sprintf("Mince pies, UK, ranking, %d", year),
 			MenuSettings: templater.MenuSettings{

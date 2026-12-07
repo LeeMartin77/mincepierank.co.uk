@@ -39,6 +39,9 @@ type Link struct {
 
 type PageDataFoot struct {
 	Title string
+	// IsAdminPage mirrors Head so the shared footer can stay off admin pages.
+	// WritePage copies it from Head; handlers never set it directly.
+	IsAdminPage bool
 }
 
 type PageData struct {
@@ -65,9 +68,22 @@ func BreadcrumbsFromUrl(url string) []Link {
 			continue
 		}
 		compoundUrl += "/" + prt
-		retval = append(retval, Link{URL: compoundUrl, Label: prt})
+		retval = append(retval, Link{URL: compoundUrl, Label: humanise(prt)})
 	}
 	return retval
+}
+
+// humanise turns a URL slug into breadcrumb text: "all-pies" becomes
+// "All Pies".
+func humanise(prt string) string {
+	words := strings.Split(prt, "-")
+	for i, w := range words {
+		if w == "" {
+			continue
+		}
+		words[i] = strings.ToUpper(w[:1]) + w[1:]
+	}
+	return strings.Join(words, " ")
 }
 
 type PieCardData struct {
@@ -84,6 +100,7 @@ type PieCardData struct {
 type UserPieCardData struct {
 	ImgprssrPrefix string
 	PieLink        string
+	MakerName      string
 	Pie            types.UserPieYearly
 	RankingSummary types.RankingSummary
 }

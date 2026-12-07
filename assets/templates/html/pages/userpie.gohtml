@@ -23,7 +23,7 @@
   <div class="row mb-4 align-items-center">
     {{if .PageData.Pie.ImageFile}}
     <div class="col-md-4 mb-3 mb-md-0">
-      <img src="{{.PageData.ImgprssrPrefix}}{{.PageData.Pie.ImageFile}}?filter=gaussian&width=250" class="img-fluid rounded" alt="{{.PageData.Pie.DisplayName}}">
+      <img src="{{.PageData.ImgprssrPrefix}}{{.PageData.Pie.ImageFile}}?width=250" class="img-fluid rounded" alt="{{.PageData.Pie.DisplayName}}">
     </div>
     {{end}}
     <div class="col-md-{{if .PageData.Pie.ImageFile}}8{{else}}12{{end}}">
