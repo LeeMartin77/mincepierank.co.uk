@@ -25,7 +25,7 @@ func (wrpr *WebsiteWrapper) MyUserPies(w http.ResponseWriter, r *http.Request, y
 
 	piesEnabled, _ := wrpr.storage.GetUserPiesEnabled(r.Context())
 	if !piesEnabled {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 
@@ -44,6 +44,13 @@ func (wrpr *WebsiteWrapper) MyUserPies(w http.ResponseWriter, r *http.Request, y
 		return
 	}
 
+	mkrMap, err := wrpr.getMakerMap(r.Context(), year)
+	if err != nil {
+		log.Error().Err(err).Msg("Error getting makers for profile pies")
+		AbortStatus(w, 500)
+		return
+	}
+
 	pieCards := []map[string]interface{}{}
 	for _, pie := range pies {
 		status := storage.UserPieStatus(pie.Status)
@@ -56,9 +63,14 @@ func (wrpr *WebsiteWrapper) MyUserPies(w http.ResponseWriter, r *http.Request, y
 			log.Error().Err(err).Msg("Error getting user pie ranking summary")
 			rs = &types.RankingSummary{}
 		}
+		makerName := pie.Maker
+		if mkr, ok := mkrMap[pie.Maker]; ok && mkr.Name != "" {
+			makerName = mkr.Name
+		}
 		pieCards = append(pieCards, map[string]interface{}{
 			"ImgprssrPrefix": wrpr.config.ImgprssrPrefix,
 			"PieLink":        pieLink,
+			"MakerName":      makerName,
 			"Pie":            pie,
 			"RankingSummary": *rs,
 			"Status":         string(status),
@@ -100,7 +112,7 @@ func (wrpr *WebsiteWrapper) EditUserPieForm(w http.ResponseWriter, r *http.Reque
 
 	piesEnabled, _ := wrpr.storage.GetUserPiesEnabled(r.Context())
 	if !piesEnabled {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 
@@ -119,7 +131,7 @@ func (wrpr *WebsiteWrapper) EditUserPieForm(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	if pie.Id == "" {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 
@@ -175,7 +187,7 @@ func (wrpr *WebsiteWrapper) EditUserPie(w http.ResponseWriter, r *http.Request, 
 
 	piesEnabled, _ := wrpr.storage.GetUserPiesEnabled(r.Context())
 	if !piesEnabled {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 
@@ -194,7 +206,7 @@ func (wrpr *WebsiteWrapper) EditUserPie(w http.ResponseWriter, r *http.Request, 
 		return
 	}
 	if pie.Id == "" {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 
@@ -337,7 +349,7 @@ func (wrpr *WebsiteWrapper) EditUserPie(w http.ResponseWriter, r *http.Request, 
 func (wrpr *WebsiteWrapper) WithdrawUserPie(w http.ResponseWriter, r *http.Request, year int64, id string) {
 	piesEnabled, _ := wrpr.storage.GetUserPiesEnabled(r.Context())
 	if !piesEnabled {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 
@@ -356,7 +368,7 @@ func (wrpr *WebsiteWrapper) WithdrawUserPie(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	if pie.Id == "" {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 

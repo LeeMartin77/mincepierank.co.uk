@@ -13,6 +13,7 @@ type Website struct {
 	auth            AuthHandler
 	serverInterface generated.ServerInterface
 	htmlTemplater   templater.Templater
+	wrapper         *WebsiteWrapper
 }
 
 func NewWebsite(cfg WebsiteConfiguration) (*Website, error) {
@@ -38,13 +39,14 @@ func NewWebsite(cfg WebsiteConfiguration) (*Website, error) {
 		return nil, err
 	}
 	tmpltr := templater.NewHtmlTemplater()
-	fsi := NewWebsiteWrapper(ops, cfg, tmpltr)
+	wrapper := NewWebsiteWrapper(ops, cfg, tmpltr).(*WebsiteWrapper)
 
 	return &Website{
 
 		auth:            ac,
 		htmlTemplater:   tmpltr,
-		serverInterface: fsi,
+		serverInterface: wrapper,
+		wrapper:         wrapper,
 	}, nil
 }
 

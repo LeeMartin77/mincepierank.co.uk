@@ -60,7 +60,6 @@ func NewHtmlTemplater() Templater {
 	if err != nil {
 		panic(err)
 	}
-	fmt.Println(embedded.DefinedTemplates())
 	tmpltr := HtmlTemplaterWrapper{
 		Templates: embedded,
 	}
@@ -83,6 +82,9 @@ func (wrp *HtmlTemplaterWrapper) GeneratePage(template string, data PageData) (i
 // WritePage implements Templater: it renders page via GeneratePage and
 // writes it to w with the given status and an html content type.
 func (wrp *HtmlTemplaterWrapper) WritePage(w http.ResponseWriter, status int, page string, data PageData) {
+	// the shared foot fragment reads this to keep the public footer off
+	// admin pages; handlers only ever set it on Head.
+	data.Foot.IsAdminPage = data.Head.IsAdminPage
 	rdr, err := wrp.GeneratePage(page, data)
 	if err != nil {
 		http.Error(w, "error rendering page", http.StatusInternalServerError)

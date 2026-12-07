@@ -1,4 +1,9 @@
 {{define "fragment:global:foot"}}
+    {{ if not .IsAdminPage }}
+    <footer class="mpr-footer">
+      <p>Mince Pie Rank &middot; <a href="/about">About</a> &middot; <a href="/about/cookies">Cookies</a> &middot; <a href="/about/privacy">Privacy</a> &middot; <a href="https://github.com/LeeMartin77/mincepierank.co.uk">Source on GitHub</a></p>
+    </footer>
+    {{ end }}
     </div>
     </main>
 </body>

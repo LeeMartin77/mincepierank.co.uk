@@ -325,3 +325,17 @@ body.mpr-public {
     color: var(--mpr-ink);
     font-weight: bold;
 }
+
+/* ---------- Footer (public pages) ---------- */
+
+/* small quiet line under the content; the page used to just stop */
+.mpr-public .mpr-footer {
+    margin-top: 4rem;
+    padding: 0 1em 2em;
+    text-align: center;
+    font-size: 0.875em;
+}
+
+.mpr-public .mpr-footer a {
+    color: var(--mpr-ink);
+}

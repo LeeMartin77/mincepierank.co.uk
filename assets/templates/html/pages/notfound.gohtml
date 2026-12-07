@@ -1,0 +1,17 @@
+{{define "page:notfound"}}
+{{template "fragment:global:head" .Head}}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card mx-auto text-center">
+        <div class="card-body">
+          <h1 class="card-title h2">404</h1>
+          <p class="card-text">This pie doesn't exist - it may have been eaten, or the link is simply wrong.</p>
+          <a href="/" class="btn btn-primary w-100">Back to the pies</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{template "fragment:global:foot" .Foot}}
+{{end}}

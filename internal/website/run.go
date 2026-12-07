@@ -135,6 +135,11 @@ func (api Website) Run() error {
 	// static and auth routes.
 	apiMux := http.NewServeMux()
 	generated.HandlerFromMux(api.serverInterface, apiMux)
+	// catch-alls only fire when no generated route matches, so unmatched
+	// URLs get the themed 404 instead of the stock plain-text one.
+	for _, m := range []string{"GET", "POST", "PUT", "PATCH", "DELETE"} {
+		apiMux.HandleFunc(m+" /{path...}", api.wrapper.AbortNotFound)
+	}
 	mux.Handle("/", api.auth.UserIdMiddleware()(apiMux))
 
 	// Run the server
@@ -143,7 +148,7 @@ func (api Website) Run() error {
 		port = "8080"
 	}
 	srv := &http.Server{
-		Addr:    fmt.Sprintf(":%s", port),
+		Addr: fmt.Sprintf(":%s", port),
 		// Inside recovery so a panic in the csrf middleware still yields a
 		// 500, outside everything else so every route is covered and the
 		// logging middleware still records the 403s.

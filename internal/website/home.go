@@ -62,7 +62,7 @@ func (wrpr *WebsiteWrapper) HomePage(w http.ResponseWriter, r *http.Request) {
 	vals := templater.PageData{
 		Head: templater.PageDataHead{
 			Snow:        wrpr.snowing(r.Context()),
-			Title:       "Home Page",
+			Title:       "Home",
 			Description: "Rank mince pies from major UK brands",
 			Keywords:    "Mince Pies, UK, Ranking",
 			MenuSettings: templater.MenuSettings{
@@ -111,7 +111,6 @@ func (wrpr *WebsiteWrapper) HomePage(w http.ResponseWriter, r *http.Request) {
 			Maker:          mkrMap[ltstpie.MakerId],
 			RankingTime:    *ltstpiewhen,
 		}
-		fmt.Println(ltstpiewhen)
 		og["LatestRanking"] = lp
 
 		vals.PageData = og

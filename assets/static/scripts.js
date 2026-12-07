@@ -172,3 +172,16 @@
 
   start();
 })();
+
+// hx-boost ignores error responses by default, so clicking a dead internal
+// link would silently do nothing; let 404s swap in the themed not-found page.
+if (!window.mprErrorSwapInit) {
+  window.mprErrorSwapInit = true;
+
+  document.addEventListener("htmx:beforeSwap", function (event) {
+    if (event.detail.xhr.status === 404) {
+      event.detail.shouldSwap = true;
+      event.detail.isError = false;
+    }
+  });
+}

@@ -41,7 +41,7 @@ func loadUserPie(wrpr *WebsiteWrapper, w http.ResponseWriter, r *http.Request, y
 		return nil, false
 	}
 	if pieWithOwner == nil || pieWithOwner.Pie.Id == "" {
-		AbortStatus(w, http.StatusNotFound)
+		wrpr.AbortNotFound(w, r)
 		return nil, false
 	}
 	return pieWithOwner, true

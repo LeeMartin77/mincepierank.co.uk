@@ -49,7 +49,10 @@ type pageHead struct {
 	Breadcrumbs                                       []link
 }
 
-type pageFoot struct{ Title string }
+type pageFoot struct {
+	Title       string
+	IsAdminPage bool
+}
 
 type pageData struct {
 	Head     pageHead
@@ -103,6 +106,7 @@ type userPieRanking struct {
 type userPieCard struct {
 	PieLink        string
 	ImgprssrPrefix string
+	MakerName      string
 	Pie            userPie
 	RankingSummary rankingSummary
 	Status         string
@@ -244,9 +248,9 @@ var scenarios = []scenario{
 	{"userpielist", "Community pies list with multiple pies", "userpielist",
 		func() pageData {
 			pies := []userPieCard{
-				{PieLink: "/years/2026/user-pies/abc123", ImgprssrPrefix: "/img/", Pie: userPie{Year: activeYear, Id: "abc123", Maker: "Tesco Value", DisplayName: "Value Mince Pie", ImageFile: "tesco/value-mince.jpg", PackPriceInPence: 150}, RankingSummary: rankingSummary{Average: 3.50, Count: 8}},
-				{PieLink: "/years/2026/user-pies/def456", ImgprssrPrefix: "/img/", Pie: userPie{Year: activeYear, Id: "def456", Maker: "M&S", DisplayName: "Premium Mince Pie", ImageFile: "ms/premium-mince.jpg", PackPriceInPence: 360}, RankingSummary: rankingSummary{Average: 4.20, Count: 15}},
-				{PieLink: "/years/2026/user-pies/ghi789", ImgprssrPrefix: "/img/", Pie: userPie{Year: activeYear, Id: "ghi789", Maker: "Co-op", DisplayName: "Free Range Mince Pie", ImageFile: "coop/freerange-mince.jpg", PackPriceInPence: 280}, RankingSummary: rankingSummary{Average: 3.80, Count: 12}},
+				{PieLink: "/years/2026/user-pies/abc123", ImgprssrPrefix: "/img/", MakerName: "Tesco Value", Pie: userPie{Year: activeYear, Id: "abc123", Maker: "tesco", DisplayName: "Value Mince Pie", ImageFile: "tesco/value-mince.jpg", PackPriceInPence: 150}, RankingSummary: rankingSummary{Average: 3.50, Count: 8}},
+				{PieLink: "/years/2026/user-pies/def456", ImgprssrPrefix: "/img/", MakerName: "Marks and Spencer", Pie: userPie{Year: activeYear, Id: "def456", Maker: "m-and-s", DisplayName: "Premium Mince Pie", ImageFile: "ms/premium-mince.jpg", PackPriceInPence: 360}, RankingSummary: rankingSummary{Average: 4.20, Count: 15}},
+				{PieLink: "/years/2026/user-pies/ghi789", ImgprssrPrefix: "/img/", MakerName: "Co-op", Pie: userPie{Year: activeYear, Id: "ghi789", Maker: "coop", DisplayName: "Free Range Mince Pie", ImageFile: "coop/freerange-mince.jpg", PackPriceInPence: 280}, RankingSummary: rankingSummary{Average: 3.80, Count: 12}},
 			}
 			return pageData{
 				Head: pageHead{
@@ -269,9 +273,9 @@ var scenarios = []scenario{
 	{"profilepies", "My pies profile page with mixed statuses", "profilepies",
 		func() pageData {
 			pies := []userPieCard{
-				{PieLink: "/years/2026/user-pies/abc123", ImgprssrPrefix: "/img/", Pie: userPie{Year: activeYear, Id: "abc123", Maker: "Tesco Value", DisplayName: "Value Mince Pie", ImageFile: "tesco/value-mince.jpg", PackPriceInPence: 150}, RankingSummary: rankingSummary{Average: 3.50, Count: 8}, Status: "approved"},
-				{PieLink: "/profile/pies/2026/def456", ImgprssrPrefix: "/img/", Pie: userPie{Year: activeYear, Id: "def456", Maker: "M&S", DisplayName: "Premium Mince Pie", ImageFile: "ms/premium-mince.jpg", PackPriceInPence: 360}, RankingSummary: rankingSummary{Average: 0, Count: 0}, Status: "pending"},
-				{PieLink: "/profile/pies/2026/ghi789", ImgprssrPrefix: "/img/", Pie: userPie{Year: activeYear, Id: "ghi789", Maker: "Co-op", DisplayName: "Budget Mince Pie", ImageFile: "coop/budget-mince.jpg", PackPriceInPence: 100}, RankingSummary: rankingSummary{Average: 0, Count: 0}, Status: "rejected", ModerationNote: "Duplicate submission"},
+				{PieLink: "/years/2026/user-pies/abc123", ImgprssrPrefix: "/img/", MakerName: "Tesco Value", Pie: userPie{Year: activeYear, Id: "abc123", Maker: "tesco", DisplayName: "Value Mince Pie", ImageFile: "tesco/value-mince.jpg", PackPriceInPence: 150}, RankingSummary: rankingSummary{Average: 3.50, Count: 8}, Status: "approved"},
+				{PieLink: "/profile/pies/2026/def456", ImgprssrPrefix: "/img/", MakerName: "Marks and Spencer", Pie: userPie{Year: activeYear, Id: "def456", Maker: "m-and-s", DisplayName: "Premium Mince Pie", ImageFile: "ms/premium-mince.jpg", PackPriceInPence: 360}, RankingSummary: rankingSummary{Average: 0, Count: 0}, Status: "pending"},
+				{PieLink: "/profile/pies/2026/ghi789", ImgprssrPrefix: "/img/", MakerName: "Co-op", Pie: userPie{Year: activeYear, Id: "ghi789", Maker: "coop", DisplayName: "Budget Mince Pie", ImageFile: "coop/budget-mince.jpg", PackPriceInPence: 100}, RankingSummary: rankingSummary{Average: 0, Count: 0}, Status: "rejected", ModerationNote: "Duplicate submission"},
 			}
 			return pageData{
 				Head: pageHead{

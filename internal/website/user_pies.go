@@ -11,6 +11,7 @@ import (
 	"github.com/leemartin77/mincepierank.co.uk/internal/storage"
 	"github.com/leemartin77/mincepierank.co.uk/internal/storage/sqlcgen"
 	"github.com/leemartin77/mincepierank.co.uk/internal/storage/types"
+	"github.com/leemartin77/mincepierank.co.uk/internal/templatefuncs"
 	"github.com/leemartin77/mincepierank.co.uk/internal/templater"
 	generated "github.com/leemartin77/mincepierank.co.uk/internal/website/generated"
 	"github.com/rs/zerolog/log"
@@ -32,7 +33,7 @@ func (wrpr *WebsiteWrapper) SubmitPieForm(w http.ResponseWriter, r *http.Request
 
 	piesEnabled, _ := wrpr.storage.GetUserPiesEnabled(r.Context())
 	if !piesEnabled {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 
@@ -45,7 +46,7 @@ func (wrpr *WebsiteWrapper) SubmitPieForm(w http.ResponseWriter, r *http.Request
 	vals := templater.PageData{
 		Head: templater.PageDataHead{
 			Snow:        wrpr.snowing(r.Context()),
-			Title:       fmt.Sprintf("Submit a pie for %d", year),
+			Title:       fmt.Sprintf("Submit a Pie for %d", year),
 			Description: "Submit your own mince pie for ranking",
 			Keywords:    fmt.Sprintf("Mince pies, UK, ranking, %d, submit", year),
 			MenuSettings: templater.MenuSettings{
@@ -81,7 +82,7 @@ func (wrpr *WebsiteWrapper) SubmitPie(w http.ResponseWriter, r *http.Request, ye
 
 	piesEnabled, _ := wrpr.storage.GetUserPiesEnabled(r.Context())
 	if !piesEnabled {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 
@@ -95,7 +96,7 @@ func (wrpr *WebsiteWrapper) SubmitPie(w http.ResponseWriter, r *http.Request, ye
 		wrpr.htmlTemplater.WritePage(w, http.StatusOK, "submit", templater.PageData{
 			Head: templater.PageDataHead{
 				Snow:         wrpr.snowing(r.Context()),
-				Title:        "Submit a pie",
+				Title:        "Submit a Pie",
 				Description:  "Submit your own mince pie for ranking",
 				Keywords:     fmt.Sprintf("Mince pies, UK, ranking, %d, submit", year),
 				MenuSettings: templater.MenuSettings{ActiveYear: *ay, SignedIn: sin, UserPiesEnabled: piesEnabled},
@@ -137,7 +138,7 @@ func (wrpr *WebsiteWrapper) SubmitPie(w http.ResponseWriter, r *http.Request, ye
 		wrpr.htmlTemplater.WritePage(w, http.StatusOK, "submit", templater.PageData{
 			Head: templater.PageDataHead{
 				Snow:         wrpr.snowing(r.Context()),
-				Title:        "Submit a pie",
+				Title:        "Submit a Pie",
 				Description:  "Submit your own mince pie for ranking",
 				Keywords:     fmt.Sprintf("Mince pies, UK, ranking, %d, submit", year),
 				MenuSettings: templater.MenuSettings{ActiveYear: *ay, SignedIn: sin, UserPiesEnabled: piesEnabled},
@@ -192,7 +193,7 @@ func (wrpr *WebsiteWrapper) SubmitPie(w http.ResponseWriter, r *http.Request, ye
 		wrpr.htmlTemplater.WritePage(w, http.StatusOK, "submit", templater.PageData{
 			Head: templater.PageDataHead{
 				Snow:         wrpr.snowing(r.Context()),
-				Title:        "Submit a pie",
+				Title:        "Submit a Pie",
 				Description:  "Submit your own mince pie for ranking",
 				Keywords:     fmt.Sprintf("Mince pies, UK, ranking, %d, submit", year),
 				MenuSettings: templater.MenuSettings{ActiveYear: *ay, SignedIn: sin, UserPiesEnabled: piesEnabled},
@@ -256,7 +257,7 @@ func (wrpr *WebsiteWrapper) ListUserPies(w http.ResponseWriter, r *http.Request,
 
 	piesEnabled, _ := wrpr.storage.GetUserPiesEnabled(r.Context())
 	if !piesEnabled {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 
@@ -290,6 +291,13 @@ func (wrpr *WebsiteWrapper) ListUserPies(w http.ResponseWriter, r *http.Request,
 		return
 	}
 
+	mkrMap, err := wrpr.getMakerMap(r.Context(), year)
+	if err != nil {
+		log.Error().Err(err).Msg("Error getting makers for community pies")
+		AbortStatus(w, 500)
+		return
+	}
+
 	pieCards := []templater.UserPieCardData{}
 	for _, pie := range pies {
 		rs, err := wrpr.storage.GetUserPieRankingSummary(r.Context(), pie.Year, pie.Id)
@@ -297,8 +305,13 @@ func (wrpr *WebsiteWrapper) ListUserPies(w http.ResponseWriter, r *http.Request,
 			log.Error().Err(err).Msg("Error getting user pie ranking summary")
 			rs = &types.RankingSummary{}
 		}
+		makerName := pie.Maker
+		if mkr, ok := mkrMap[pie.Maker]; ok && mkr.Name != "" {
+			makerName = mkr.Name
+		}
 		pieCards = append(pieCards, templater.UserPieCardData{
 			PieLink:        fmt.Sprintf("/years/%d/user-pies/%s", pie.Year, pie.Id),
+			MakerName:      makerName,
 			Pie:            pie,
 			RankingSummary: *rs,
 		})
@@ -352,7 +365,7 @@ func (wrpr *WebsiteWrapper) RateUserPie(w http.ResponseWriter, r *http.Request, 
 
 	piesEnabled, _ := wrpr.storage.GetUserPiesEnabled(r.Context())
 	if !piesEnabled {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 
@@ -410,7 +423,7 @@ func (wrpr *WebsiteWrapper) getUserPiePage(w http.ResponseWriter, r *http.Reques
 
 	piesEnabled, _ := wrpr.storage.GetUserPiesEnabled(r.Context())
 	if !piesEnabled {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 
@@ -424,7 +437,7 @@ func (wrpr *WebsiteWrapper) getUserPiePage(w http.ResponseWriter, r *http.Reques
 	// Check if pie is approved/promoted (publicly visible)
 	status := storage.UserPieStatus(pie.Status)
 	if !status.IsPublic() && errs == nil {
-		AbortStatus(w, 404)
+		wrpr.AbortNotFound(w, r)
 		return
 	}
 
@@ -451,8 +464,8 @@ func (wrpr *WebsiteWrapper) getUserPiePage(w http.ResponseWriter, r *http.Reques
 	vals := templater.PageData{
 		Head: templater.PageDataHead{
 			Snow:        wrpr.snowing(r.Context()),
-			Title:       fmt.Sprintf("%s (Community) :: %.2f/5", pie.DisplayName, rankingSummary.Average),
-			Description: fmt.Sprintf("%s from %s — community-submitted mince pie scored %.2f/5 in %d", pie.DisplayName, pie.Maker, rankingSummary.Average, pie.Year),
+			Title:       fmt.Sprintf("%s (Community) :: %s/5", pie.DisplayName, templatefuncs.ScoreString(float64(rankingSummary.Average))),
+			Description: fmt.Sprintf("%s from %s — community-submitted mince pie scored %s/5 in %d", pie.DisplayName, pie.Maker, templatefuncs.ScoreString(float64(rankingSummary.Average)), pie.Year),
 			Keywords:    fmt.Sprintf("Mince pies, UK, ranking, %d, %s, community", pie.Year, pie.DisplayName),
 			MenuSettings: templater.MenuSettings{
 				ActiveYear:      *ay,
